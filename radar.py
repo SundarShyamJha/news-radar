@@ -141,7 +141,8 @@ def _host_sem(url):
 def fetch(url):
     ua = REDDIT_UA if "reddit.com" in url else BROWSER_UA
     last = None
-    for attempt in range(3):
+    tries = 1 if "reddit.com" in url else 2   # Reddit rate-limits bots; fail fast instead of waiting
+    for attempt in range(tries):
         with _host_sem(url):
             try:
                 r = requests.get(url, headers={"User-Agent": ua, "Accept-Language": "en-US,en;q=0.9"}, timeout=(45 if "hnrss" in url else 25))
@@ -155,7 +156,8 @@ def fetch(url):
                 last = RuntimeError(f"HTTP {r.status_code}")
                 if r.status_code not in (429, 500, 502, 503, 504):
                     raise last
-            time.sleep(3 + attempt * 4)
+            if attempt + 1 < tries:
+                time.sleep(4)
     raise last
 
 
@@ -409,6 +411,7 @@ def health_report(state, sources):
 
 # ---------------------------------------------------------------- main
 def main():
+    sys.stdout.reconfigure(line_buffering=True)  # show log lines live on GitHub
     if IN_CI and not WEBHOOK:
         print("SLACK_WEBHOOK_URL secret is missing. Add it in Settings > Secrets and variables > Actions.")
         sys.exit(1)
