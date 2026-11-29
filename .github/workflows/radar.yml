@@ -9,6 +9,10 @@ on:
         description: "Send the digest right now"
         type: boolean
         default: false
+      preview:
+        description: "Post a preview of the last 24 hours of news"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -38,6 +42,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DIGEST_EVERY_HOURS: ${{ vars.DIGEST_EVERY_HOURS || '3' }}
           FORCE_DIGEST: ${{ inputs.force_digest }}
+          PREVIEW: ${{ inputs.preview }}
         run: python radar.py
 
       - name: Save what has been posted (so nothing repeats)
