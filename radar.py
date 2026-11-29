@@ -422,7 +422,7 @@ def instant_text(cfg, item):
     summary = item.get("summary") or ""
     if summary and not summary.startswith(base_title(item["title"])[:40]):
         lines.append(slack_escape(summary[:400]))
-    lines.append(f"<{item['link']}|Open> · _{slack_escape(source)}_ · {item['lane']} · {st['emoji']} {st['title']}")
+    lines.append(f"<{item['link']}|Open> · {slack_escape(source)} · {item['lane']} · {st['emoji']} {st['title']}")
     return "\n".join(lines)
 
 
@@ -573,7 +573,7 @@ def send_digest(cfg, state, sid, items, title=None):
                 blocks.append(f"_+{more} more in this lane" + (f" (<{feed_url}|full feed>)_" if feed_url else "_"))
             continue
         title, source = display(i)
-        blocks.append(f"• <{i['link']}|{slack_escape(title[:160])}> · _{slack_escape(source)}_")
+        blocks.append(f"• <{i['link']}|{slack_escape(title[:160])}> · {slack_escape(source)}")
     msgs, cur = [], ""
     for b in blocks:
         if len(cur) + len(b) + 1 > 3800:
@@ -675,6 +675,8 @@ def main():
             print(f"[FAIL] {s['name']}: {state['health'][s['name']].get('err')} · {s['url']}")
         sys.exit(0)
 
+    names = {s["name"] for s in sources}
+    state["health"] = {k: v for k, v in state["health"].items() if k in names}   # forget removed sources
     max_age = float(cfg["max_item_age_hours"]) * 3600
     instant, digest = [], []
     for s in sources:

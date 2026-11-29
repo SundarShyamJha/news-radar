@@ -173,12 +173,6 @@ sources:
   lane: AI visibility & GEO/AEO
   priority: P2
   instant: false
-- name: Lily Ray
-  type: feed
-  url: https://lilyraynyc.substack.com/feed
-  lane: AI visibility & GEO/AEO
-  priority: P2
-  instant: false
 - name: 'Google News: AI Mode and AI Overviews (all)'
   type: feed
   url: https://news.google.com/rss/search?q=%22AI+Mode%22+OR+%22AI+Overviews%22+when%3A2d&hl=en-US&gl=US&ceid=US:en
@@ -390,9 +384,9 @@ sources:
   lane: Claude & AI for marketing
   priority: P2
   instant: false
-- name: MarTech
+- name: MarTech (via Google News)
   type: feed
-  url: https://martech.org/feed/
+  url: https://news.google.com/rss/search?q=site%3Amartech.org+when%3A3d&hl=en-US&gl=US&ceid=US:en
   lane: Claude & AI for marketing
   priority: P2
   instant: false
