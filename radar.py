@@ -32,6 +32,7 @@ GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "").strip()
 IN_CI = os.environ.get("GITHUB_ACTIONS") == "true"
 DRY = os.environ.get("DRY_RUN") == "1" or not WEBHOOK
 FORCE_DIGEST = os.environ.get("FORCE_DIGEST", "").lower() == "true"
+PREVIEW = os.environ.get("PREVIEW", "").lower() == "true"
 DIGEST_HOURS = float(os.environ.get("DIGEST_EVERY_HOURS", "3"))
 MAX_INSTANT = int(os.environ.get("MAX_INSTANT_PER_RUN", "25"))
 MAX_AGE_HOURS = 72
@@ -342,7 +343,8 @@ def gemini_summary(items, state):
         heads = "\n".join(f"- [{i['lane']}] {i['source']}: {i['title']}" for i in items[:200])
         prompt = ("You brief the team at Infrasity, a developer marketing agency (developer marketing, AEO/GEO, GitHub "
                   "marketing, Reddit marketing, B2B influencer marketing, technical writing, video). From these headlines, "
-                  "write at most 5 bullets: the biggest stories and the ones worth a quick Infrasity news post. Each bullet "
+                  "write at most 5 bullets: the biggest stories and the ones worth a quick Infrasity news post. Use only facts "
+                  "stated in the headlines, never add details, names or claims that are not in them. Each bullet "
                   "under 25 words, plain text, start each with '• ', no em dashes, no intro line.\n\n" + heads)
         r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                           headers={"x-goog-api-key": GEMINI_KEY, "Content-Type": "application/json"},
@@ -360,13 +362,15 @@ def gemini_summary(items, state):
 
 
 # ---------------------------------------------------------------- digest
-def send_digest(state, lanes_order):
-    q = state["queue"]
+def send_digest(state, lanes_order, items=None, title=None):
+    preview = items is not None
+    q = items if preview else state["queue"]
     if not q:
-        state["last_digest"] = NOW
+        if not preview:
+            state["last_digest"] = NOW
         return
     q.sort(key=lambda i: (lanes_order.get(i["lane"], 99), i.get("priority", "P3"), -(i.get("ts") or 0)))
-    header = f":newspaper: *News digest* · {len(q)} new items · {fmt_ist(NOW)}"
+    header = title or f":newspaper: *News digest* · {len(q)} new items · {fmt_ist(NOW)}"
     ai = gemini_summary(q, state)
     blocks = [header]
     if ai:
@@ -392,7 +396,7 @@ def send_digest(state, lanes_order):
         if len(msgs) > 1 and idx > 0:
             m = f"_(digest part {idx + 1} of {len(msgs)})_\n" + m
         ok = post(m) and ok
-    if ok:
+    if ok and not preview:
         state["queue"] = []
         state["last_digest"] = NOW
 
@@ -506,6 +510,27 @@ def main():
             send_digest(state, lanes_order)
         if NOW - state["last_health_report"] >= 7 * 86400:
             health_report(state, sources)
+
+    if PREVIEW:
+        # Sample of the last 24 hours so the format can be checked straight away (does not affect normal posting)
+        sample = []
+        for s in sources:
+            if s["name"] not in results:
+                continue
+            items = results[s["name"]][0]
+            if s.get("keywords"):
+                kw = re.compile(s["keywords"], re.I)
+                items = [it for it in items if kw.search(it["title"] + " " + it.get("summary", ""))]
+            recent_items = [it for it in items if it.get("ts") and NOW - it["ts"] <= 24 * 3600][:3]
+            for it in recent_items:
+                it.update(source=s["name"], lane=s["lane"], service=s["service"], priority=s.get("priority", "P3"))
+                sample.append(it)
+        instant_names = {x["name"] for x in sources if x.get("instant")}
+        sample.sort(key=lambda i: (i["source"] not in instant_names, i.get("priority", "P3"), lanes_order.get(i["lane"], 99)))
+        sample = sample[:60]
+        send_digest(state, lanes_order, items=sample,
+                    title=f":eyes: *Preview: top news from the last 24 hours* · {len(sample)} items · {fmt_ist(NOW)}\n"
+                          f"_A one-off sample so you can see the format. Instant alerts and the 3-hourly digest run automatically from here._")
 
     save_state(state)
     ok = len(results)

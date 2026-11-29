@@ -201,13 +201,6 @@ sources:
   service: Video production
   priority: P2
   instant: false
-- name: Perplexity changelog
-  type: page
-  url: https://www.perplexity.ai/changelog
-  lane: 'AI labs: official first-party'
-  service: AEO/GEO & AI search
-  priority: P2
-  instant: false
 - name: A2A protocol releases
   type: feed
   url: https://github.com/a2aproject/A2A/releases.atom
@@ -272,6 +265,14 @@ sources:
   service: Developer marketing
   priority: P3
   instant: false
+- name: Perplexity news (via Google News)
+  type: feed
+  url: https://news.google.com/rss/search?q=Perplexity+AI+launches+OR+Perplexity+new+feature&hl=en-US&gl=US&ceid=US:en
+  lane: 'AI labs: official first-party'
+  service: AEO/GEO & AI search
+  priority: P2
+  instant: false
+  max_per_run: 10
 - name: Google Search Central blog
   type: feed
   url: https://developers.google.com/search/blog/feed.xml
@@ -296,13 +297,6 @@ sources:
 - name: Growth Memo (Kevin Indig)
   type: feed
   url: https://www.growth-memo.com/feed
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P1
-  instant: false
-- name: Search Engine Land
-  type: feed
-  url: https://searchengineland.com/feed
   lane: AI search, SEO, AEO/GEO
   service: AEO/GEO & AI search
   priority: P1
@@ -433,26 +427,12 @@ sources:
   service: AEO/GEO & AI search
   priority: P3
   instant: false
-- name: r/SEO
+- name: Search Engine Land (via Google News)
   type: feed
-  url: https://www.reddit.com/r/SEO/top/.rss?t=day
+  url: https://news.google.com/rss/search?q=site%3Asearchengineland.com&hl=en-US&gl=US&ceid=US:en
   lane: AI search, SEO, AEO/GEO
   service: AEO/GEO & AI search
-  priority: P3
-  instant: false
-- name: r/TechSEO
-  type: feed
-  url: https://www.reddit.com/r/TechSEO/top/.rss?t=week
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P3
-  instant: false
-- name: r/bigseo
-  type: feed
-  url: https://www.reddit.com/r/bigseo/top/.rss?t=day
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P3
+  priority: P1
   instant: false
 - name: 'HN keyword feed: Claude / Anthropic'
   type: feed
@@ -489,20 +469,6 @@ sources:
   service: Trend-jacking (viral)
   priority: P1
   instant: false
-- name: r/ClaudeAI
-  type: feed
-  url: https://www.reddit.com/r/ClaudeAI/top/.rss?t=day
-  lane: Builder chatter & aggregators
-  service: AI labs / Claude / OpenAI
-  priority: P1
-  instant: false
-- name: r/LocalLLaMA
-  type: feed
-  url: https://www.reddit.com/r/LocalLLaMA/top/.rss?t=day
-  lane: Builder chatter & aggregators
-  service: Trend-jacking (viral)
-  priority: P1
-  instant: false
 - name: 'HN keyword feed: SEO / AI search'
   type: feed
   url: https://hnrss.org/newest?q=SEO+OR+%22AI+search%22+OR+Perplexity&points=30
@@ -531,34 +497,6 @@ sources:
   service: ICP signals (funding, launches)
   priority: P2
   instant: false
-- name: r/AI_Agents
-  type: feed
-  url: https://www.reddit.com/r/AI_Agents/top/.rss?t=week
-  lane: Builder chatter & aggregators
-  service: Developer marketing
-  priority: P2
-  instant: false
-- name: r/ClaudeCode
-  type: feed
-  url: https://www.reddit.com/r/ClaudeCode/top/.rss?t=day
-  lane: Builder chatter & aggregators
-  service: Developer marketing
-  priority: P2
-  instant: false
-- name: r/OpenAI
-  type: feed
-  url: https://www.reddit.com/r/OpenAI/top/.rss?t=day
-  lane: Builder chatter & aggregators
-  service: AI labs / Claude / OpenAI
-  priority: P2
-  instant: false
-- name: r/mcp
-  type: feed
-  url: https://www.reddit.com/r/mcp/top/.rss?t=week
-  lane: Builder chatter & aggregators
-  service: Developer marketing
-  priority: P2
-  instant: false
 - name: Lobsters
   type: feed
   url: https://lobste.rs/rss
@@ -566,55 +504,14 @@ sources:
   service: Developer marketing
   priority: P3
   instant: false
-- name: r/LLMDevs
+- name: Reddit AI discussions (via Google News)
   type: feed
-  url: https://www.reddit.com/r/LLMDevs/top/.rss?t=week
+  url: https://news.google.com/rss/search?q=site%3Areddit.com+Claude+OR+ChatGPT+OR+MCP+OR+%22AI+visibility%22&hl=en-US&gl=US&ceid=US:en
   lane: Builder chatter & aggregators
-  service: Developer marketing
+  service: Reddit marketing
   priority: P3
   instant: false
-- name: r/Rag
-  type: feed
-  url: https://www.reddit.com/r/Rag/top/.rss?t=week
-  lane: Builder chatter & aggregators
-  service: Developer marketing
-  priority: P3
-  instant: false
-- name: r/SaaS
-  type: feed
-  url: https://www.reddit.com/r/SaaS/top/.rss?t=week
-  lane: Builder chatter & aggregators
-  service: ICP signals (funding, launches)
-  priority: P3
-  instant: false
-- name: r/devops
-  type: feed
-  url: https://www.reddit.com/r/devops/top/.rss?t=week
-  lane: Builder chatter & aggregators
-  service: Developer marketing
-  priority: P3
-  instant: false
-- name: r/opensource
-  type: feed
-  url: https://www.reddit.com/r/opensource/top/.rss?t=week
-  lane: Builder chatter & aggregators
-  service: GitHub marketing
-  priority: P3
-  instant: false
-- name: r/singularity
-  type: feed
-  url: https://www.reddit.com/r/singularity/top/.rss?t=day
-  lane: Builder chatter & aggregators
-  service: Trend-jacking (viral)
-  priority: P3
-  instant: false
-- name: r/vibecoding
-  type: feed
-  url: https://www.reddit.com/r/vibecoding/top/.rss?t=week
-  lane: Builder chatter & aggregators
-  service: Trend-jacking (viral)
-  priority: P3
-  instant: false
+  max_per_run: 10
 - name: AINews by smol.ai
   type: feed
   url: https://news.smol.ai/rss.xml
@@ -683,13 +580,6 @@ sources:
   url: https://console.dev/rss.xml
   lane: Daily curation (newsletters)
   service: Developer marketing
-  priority: P3
-  instant: false
-- name: Import AI (Jack Clark)
-  type: feed
-  url: https://importai.substack.com/feed
-  lane: Daily curation (newsletters)
-  service: AI labs / Claude / OpenAI
   priority: P3
   instant: false
 - name: Interconnects (Nathan Lambert)
@@ -965,13 +855,6 @@ sources:
   service: ICP signals (funding, launches)
   priority: P2
   instant: false
-- name: Growth Unhinged (Kyle Poyar)
-  type: feed
-  url: https://www.growthunhinged.com/feed
-  lane: Developer marketing, PLG & GTM
-  service: Developer marketing
-  priority: P2
-  instant: false
 - name: Lenny's Newsletter
   type: feed
   url: https://www.lennysnewsletter.com/feed
@@ -1155,13 +1038,6 @@ sources:
   service: Reddit marketing
   priority: P2
   instant: false
-- name: r/PPC
-  type: feed
-  url: https://www.reddit.com/r/PPC/top/.rss?t=week
-  lane: Reddit marketing
-  service: Reddit marketing
-  priority: P3
-  instant: false
 - name: AI Post
   type: telegram
   url: https://t.me/s/aipost
@@ -1205,18 +1081,18 @@ sources:
   service: AI labs / Claude / OpenAI
   priority: P3
   instant: false
-- name: VentureBeat AI
-  type: feed
-  url: https://venturebeat.com/category/ai/feed/
-  lane: Mainstream tech press
-  service: AI labs / Claude / OpenAI
-  priority: P3
-  instant: false
 - name: 'Wired: AI'
   type: feed
   url: https://www.wired.com/feed/tag/ai/latest/rss
   lane: Mainstream tech press
   service: Trend-jacking (viral)
+  priority: P3
+  instant: false
+- name: VentureBeat AI (via Google News)
+  type: feed
+  url: https://news.google.com/rss/search?q=site%3Aventurebeat.com+AI&hl=en-US&gl=US&ceid=US:en
+  lane: Mainstream tech press
+  service: AI labs / Claude / OpenAI
   priority: P3
   instant: false
 - name: 'Google News: AI coding agents'
