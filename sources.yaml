@@ -1,260 +1,806 @@
 # News Radar sources
 # Each entry is one source the robot checks every 15 minutes.
-# To add a source: copy an entry, change name and url, save (commit). That's it.
-# type:     feed (RSS/Atom), page (watch a web page for new lines), telegram (t.me/s/ page), sitemap (new URLs)
-# instant:  true = post to Slack right away; false = goes into the digest every few hours
-# priority: P1 / P2 / P3 (P1 items with hot keywords are also posted right away)
+# To add a source: copy an entry, change name, url and lane, save (commit). That's it.
+#
+# name:         shown in Slack next to each item
+# type:         feed (RSS/Atom), page (watch a web page for new lines), telegram (t.me/s/ page), sitemap (new URLs)
+# url:          the feed or page address. Google News search feeds work for any keyword.
+# lane:         the topic heading it appears under. Lanes are grouped into streams in config.yaml.
+# priority:     P1 / P2 / P3. P1 items whose title matches the stream's alert_regex are posted straight away.
+# instant:      true = every new item is posted straight away (use for official, low-volume sources)
+# keywords:     optional regex; only items whose title or summary match are kept (title only for YouTube)
+# max_per_run:  optional cap on items per check (useful for busy search feeds)
+# also_streams: optional; also list the item in another stream's digest (for example marketing)
+# also_lane:    optional; the lane to use in that other stream
+# launches:     optional; marks launch feeds (Product Hunt, Show HN) so marketing tools land in the tools lane
+# mixed:        optional; a source covering many topics, so each item is sorted into a lane by its title
 sources:
+- name: Google Search Central blog
+  type: feed
+  url: https://developers.google.com/search/blog/feed.xml
+  lane: Google & search engine updates
+  priority: P1
+  instant: true
+- name: Google Search Status Dashboard
+  type: feed
+  url: https://status.search.google.com/en/feed.atom
+  lane: Google & search engine updates
+  priority: P1
+  instant: true
+- name: 'Google The Keyword: Search'
+  type: feed
+  url: https://blog.google/products/search/rss/
+  lane: Google & search engine updates
+  priority: P1
+  instant: true
+- name: Search Engine Roundtable
+  type: feed
+  url: https://www.seroundtable.com/index.xml
+  lane: Google & search engine updates
+  priority: P1
+  instant: false
+  mixed: true
+- name: Bing Webmaster blog
+  type: feed
+  url: https://blogs.bing.com/webmaster/feed
+  lane: Google & search engine updates
+  priority: P1
+  instant: true
+- name: Google Search Central YouTube
+  type: feed
+  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCWf2ZlNsCGDS89VBF_awNvA
+  lane: Google & search engine updates
+  priority: P1
+  instant: true
+- name: Google Analytics blog
+  type: feed
+  url: https://blog.google/products/marketingplatform/analytics/rss/
+  lane: Google & search engine updates
+  priority: P1
+  instant: true
+- name: Search Off the Record (Google podcast)
+  type: feed
+  url: https://search-off-the-record.libsyn.com/rss
+  lane: Google & search engine updates
+  priority: P2
+  instant: false
+- name: 'Google News: core and spam updates'
+  type: feed
+  url: https://news.google.com/rss/search?q=%22core+update%22+OR+%22spam+update%22+Google+when%3A3d&hl=en-US&gl=US&ceid=US:en
+  lane: Google & search engine updates
+  priority: P1
+  instant: false
+  max_per_run: 10
+  mixed: true
+- name: 'Google News: Search Console'
+  type: feed
+  url: https://news.google.com/rss/search?q=%22Search+Console%22+when%3A3d&hl=en-US&gl=US&ceid=US:en
+  lane: Google & search engine updates
+  priority: P1
+  instant: false
+  max_per_run: 10
+  mixed: true
+- name: 'Google News: Google Search new features'
+  type: feed
+  url: https://news.google.com/rss/search?q=%22Google+Search%22+%22rolling+out%22+OR+%22new+feature%22+OR+launches+when%3A3d&hl=en-US&gl=US&ceid=US:en
+  lane: Google & search engine updates
+  priority: P2
+  instant: false
+  keywords: \bgoogle\b
+  max_per_run: 10
+  mixed: true
+- name: 'Google News: Bing and Copilot Search'
+  type: feed
+  url: https://news.google.com/rss/search?q=Bing+search+update+OR+%22Copilot+Search%22+when%3A3d&hl=en-US&gl=US&ceid=US:en
+  lane: Google & search engine updates
+  priority: P2
+  instant: false
+  max_per_run: 10
+  mixed: true
+- name: Growth Memo (Kevin Indig)
+  type: feed
+  url: https://www.growth-memo.com/feed
+  lane: AI visibility & GEO/AEO
+  priority: P1
+  instant: false
+- name: iPullRank (Mike King)
+  type: feed
+  url: https://ipullrank.com/feed
+  lane: AI visibility & GEO/AEO
+  priority: P2
+  instant: false
+- name: Seer Interactive GEO insights
+  type: page
+  url: https://www.seerinteractive.com/insights/tag/geo
+  lane: AI visibility & GEO/AEO
+  priority: P3
+  instant: false
+- name: 'HN keyword feed: SEO / AI search'
+  type: feed
+  url: https://hnrss.org/newest?q=SEO+OR+%22AI+search%22+OR+Perplexity&points=30
+  lane: AI visibility & GEO/AEO
+  priority: P2
+  instant: false
+  keywords: \b(seo|search|google|perplexity|chatgpt|ai overviews?|ai mode|llms\.txt|geo|aeo|ranking|traffic|crawl\w*)\b
+- name: 'Google News: AI visibility and GEO'
+  type: feed
+  url: https://news.google.com/rss/search?q=%22generative+engine+optimization%22+OR+%22AI+visibility%22+OR+%22answer+engine+optimization%22&hl=en-US&gl=US&ceid=US:en
+  lane: AI visibility & GEO/AEO
+  priority: P2
+  instant: false
+  max_per_run: 10
+  mixed: true
+- name: 'Google News: ChatGPT and Perplexity search/ads'
+  type: feed
+  url: https://news.google.com/rss/search?q=%22ChatGPT+ads%22+OR+%22ChatGPT+search%22+OR+%22Perplexity+ads%22&hl=en-US&gl=US&ceid=US:en
+  lane: AI visibility & GEO/AEO
+  priority: P2
+  instant: false
+  max_per_run: 10
+  mixed: true
+- name: 'Google News: Google AI search changes'
+  type: feed
+  url: https://news.google.com/rss/search?q=%22AI+Overviews%22+OR+%22Google+AI+Mode%22&hl=en-US&gl=US&ceid=US:en
+  lane: AI visibility & GEO/AEO
+  priority: P2
+  instant: false
+  max_per_run: 10
+  mixed: true
+- name: 'Google News: llms.txt and AI crawlers'
+  type: feed
+  url: https://news.google.com/rss/search?q=%22llms.txt%22+OR+%22AI+crawler%22+OR+%22pay+per+crawl%22&hl=en-US&gl=US&ceid=US:en
+  lane: AI visibility & GEO/AEO
+  priority: P2
+  instant: false
+  max_per_run: 10
+  mixed: true
+- name: 'HN: GEO and AI search'
+  type: feed
+  url: https://hnrss.org/newest?q=%22AI+search%22+OR+%22llms.txt%22+OR+GEO&points=20
+  lane: AI visibility & GEO/AEO
+  priority: P2
+  instant: false
+  keywords: \b(seo|search|google|perplexity|chatgpt|ai overviews?|ai mode|llms\.txt|geo|aeo|ranking|traffic|crawl\w*)\b
+- name: Peec AI blog
+  type: feed
+  url: https://peec.ai/blog/rss.xml
+  lane: AI visibility & GEO/AEO
+  priority: P2
+  instant: false
+- name: DEJAN (AI search research)
+  type: feed
+  url: https://dejan.ai/feed/
+  lane: AI visibility & GEO/AEO
+  priority: P2
+  instant: false
+- name: Lily Ray
+  type: feed
+  url: https://lilyraynyc.substack.com/feed
+  lane: AI visibility & GEO/AEO
+  priority: P2
+  instant: false
+- name: 'Google News: AI Mode and AI Overviews (all)'
+  type: feed
+  url: https://news.google.com/rss/search?q=%22AI+Mode%22+OR+%22AI+Overviews%22+when%3A2d&hl=en-US&gl=US&ceid=US:en
+  lane: AI visibility & GEO/AEO
+  priority: P2
+  instant: false
+  max_per_run: 10
+  mixed: true
+- name: Ahrefs
+  type: feed
+  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCWquNQV8Y0_defMKnGKrFOQ
+  lane: SEO news & breakthroughs
+  priority: P2
+  instant: false
+- name: Ahrefs blog
+  type: feed
+  url: https://ahrefs.com/blog/feed/
+  lane: SEO news & breakthroughs
+  priority: P2
+  instant: false
+- name: Search Engine Journal
+  type: feed
+  url: https://www.searchenginejournal.com/feed/
+  lane: SEO news & breakthroughs
+  priority: P1
+  instant: false
+  mixed: true
+- name: SparkToro blog (Rand Fishkin)
+  type: feed
+  url: https://sparktoro.com/blog/feed/
+  lane: SEO news & breakthroughs
+  priority: P2
+  instant: false
+- name: Income Stream Surfers
+  type: feed
+  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCctL30i8tVgSS9A37Q532eg
+  lane: SEO news & breakthroughs
+  priority: P3
+  instant: false
+  keywords: \b(seo|google|search|rank\w*|traffic|ai overviews?|ai mode|backlinks?|keywords?|content|marketing|chatgpt ads|geo|aeo|llms?\.txt|schema|serp|blog\w*)\b
+- name: Marie Haynes
+  type: feed
+  url: https://www.mariehaynes.com/feed/
+  lane: SEO news & breakthroughs
+  priority: P2
+  instant: false
+- name: Marketing School
+  type: feed
+  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCaUOsj3-pX-3GQF9Fl9C-Lg
+  lane: SEO news & breakthroughs
+  priority: P3
+  instant: false
+  keywords: \b(seo|google|search|rank\w*|traffic|ai overviews?|ai mode|backlinks?|keywords?|content|marketing|chatgpt ads|geo|aeo|llms?\.txt|schema|serp|blog\w*)\b
+- name: Nathan Gotch
+  type: feed
+  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCNEsahyXxNJvYNsMhru-UzQ
+  lane: SEO news & breakthroughs
+  priority: P3
+  instant: false
+  keywords: \b(seo|google|search|rank\w*|traffic|ai overviews?|ai mode|backlinks?|keywords?|content|marketing|chatgpt ads|geo|aeo|llms?\.txt|schema|serp|blog\w*)\b
+- name: Neil Patel
+  type: feed
+  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCl-Zrl0QhF66lu1aGXaTbfw
+  lane: SEO news & breakthroughs
+  priority: P2
+  instant: false
+- name: Semrush
+  type: feed
+  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCj7v9UM1aGx6GR-nsY-9u8w
+  lane: SEO news & breakthroughs
+  priority: P2
+  instant: false
+- name: Semrush blog
+  type: feed
+  url: https://www.semrush.com/blog/feed/
+  lane: SEO news & breakthroughs
+  priority: P2
+  instant: false
+- name: Search Engine Land (via Google News)
+  type: feed
+  url: https://news.google.com/rss/search?q=site%3Asearchengineland.com+when%3A2d&hl=en-US&gl=US&ceid=US:en
+  lane: SEO news & breakthroughs
+  priority: P1
+  instant: false
+  mixed: true
+- name: Moz blog
+  type: feed
+  url: https://moz.com/posts/rss/blog
+  lane: SEO news & breakthroughs
+  priority: P2
+  instant: false
+- name: SE Ranking blog
+  type: feed
+  url: https://seranking.com/blog/feed/
+  lane: SEO news & breakthroughs
+  priority: P3
+  instant: false
+- name: Yoast SEO news
+  type: feed
+  url: https://yoast.com/feed/
+  lane: SEO news & breakthroughs
+  priority: P3
+  instant: false
+- name: SISTRIX blog
+  type: feed
+  url: https://www.sistrix.com/feed/
+  lane: SEO news & breakthroughs
+  priority: P3
+  instant: false
+- name: Amsive SEO insights
+  type: feed
+  url: https://www.amsive.com/feed/
+  lane: SEO news & breakthroughs
+  priority: P3
+  instant: false
+- name: GSQi (Glenn Gabe)
+  type: feed
+  url: https://www.gsqi.com/marketing-blog/feed/
+  lane: SEO news & breakthroughs
+  priority: P2
+  instant: false
+- name: Backlinko
+  type: feed
+  url: https://backlinko.com/feed
+  lane: SEO news & breakthroughs
+  priority: P3
+  instant: false
+- name: PPC Land
+  type: feed
+  url: https://ppc.land/rss/
+  lane: Ads & paid media
+  priority: P1
+  instant: false
+  mixed: true
+  keywords: \b(ads?|advertis\w+|ad ?tech|campaigns?|bidding|google|meta|microsoft|amazon|linkedin|reddit|tiktok|youtube|chatgpt|openai|perplexity|search|seo|ai mode|ai overviews?|marketing|marketers?|creative|retail
+    media|ctv|programmatic|measurement|analytics|merchant|shopping|cookies?|attribution|adsense|publishers?)\b
+- name: Google Ads & Commerce blog
+  type: feed
+  url: https://blog.google/products/ads-commerce/rss/
+  lane: Ads & paid media
+  priority: P1
+  instant: true
+- name: Google Merchant & Shopping blog
+  type: feed
+  url: https://blog.google/products/shopping/rss/
+  lane: Ads & paid media
+  priority: P2
+  instant: false
+- name: Microsoft Advertising blog
+  type: feed
+  url: https://about.ads.microsoft.com/en/blog/rss
+  lane: Ads & paid media
+  priority: P2
+  instant: false
+- name: Adweek
+  type: feed
+  url: https://www.adweek.com/feed/
+  lane: Ads & paid media
+  priority: P3
+  instant: false
+  keywords: \b(ai|ads?|advertis\w+|search|google|meta|linkedin|reddit|chatgpt|openai|creator\w*|b2b)\b
+  mixed: true
+- name: 'Google News: Google Ads updates'
+  type: feed
+  url: https://news.google.com/rss/search?q=%22Google+Ads%22+new+OR+launches+OR+update+when%3A2d&hl=en-US&gl=US&ceid=US:en
+  lane: Ads & paid media
+  priority: P2
+  instant: false
+  max_per_run: 10
+  mixed: true
+- name: 'Google News: Meta, LinkedIn, Reddit and TikTok ads'
+  type: feed
+  url: https://news.google.com/rss/search?q=%22Meta+ads%22+OR+%22LinkedIn+ads%22+OR+%22Reddit+ads%22+OR+%22TikTok+ads%22+new+OR+launches+when%3A3d&hl=en-US&gl=US&ceid=US:en
+  lane: Ads & paid media
+  priority: P2
+  instant: false
+  max_per_run: 10
+  mixed: true
+- name: 'Google News: Claude for marketing and SEO'
+  type: feed
+  url: https://news.google.com/rss/search?q=Claude+marketing+OR+SEO+OR+%22content+marketing%22+OR+automation+when%3A3d&hl=en-US&gl=US&ceid=US:en
+  lane: Claude & AI for marketing
+  priority: P1
+  instant: false
+  keywords: ^(?=.*\b(claude|anthropic)\b)(?=.*\b(marketing|marketers?|seo|content marketing|campaigns?|growth|ads|advertis\w+|brands?|social media|outreach|newsletters?|crm|sales)\b)
+  max_per_run: 10
+  mixed: true
+- name: 'Google News: Claude Code and Skills for marketing'
+  type: feed
+  url: https://news.google.com/rss/search?q=%22Claude+Code%22+OR+%22Claude+Skills%22+marketing+OR+SEO+OR+automation+when%3A7d&hl=en-US&gl=US&ceid=US:en
+  lane: Claude & AI for marketing
+  priority: P2
+  instant: false
+  keywords: \b(marketing|marketers?|seo|content marketing|growth|campaigns?|non-developers?|ads|brands?|outreach)\b
+  max_per_run: 10
+  mixed: true
+- name: 'Google News: AI agents for marketing'
+  type: feed
+  url: https://news.google.com/rss/search?q=%22AI+agents%22+OR+%22AI+agent%22+marketing+OR+marketers+when%3A3d&hl=en-US&gl=US&ceid=US:en
+  lane: Claude & AI for marketing
+  priority: P2
+  instant: false
+  max_per_run: 10
+  keywords: \b(marketing|marketers?|advertis\w+|ads|brands?|seo|campaigns?|crm|sales|customers?)\b
+  mixed: true
+- name: MKT1 Newsletter (Emily Kramer)
+  type: feed
+  url: https://newsletter.mkt1.co/feed
+  lane: Claude & AI for marketing
+  priority: P2
+  instant: false
+- name: MarTech
+  type: feed
+  url: https://martech.org/feed/
+  lane: Claude & AI for marketing
+  priority: P2
+  instant: false
+  mixed: true
+- name: Greg Isenberg (YouTube)
+  type: feed
+  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCPjNBjflYl0-HQtUvOx0Ibw
+  lane: Claude & AI for marketing
+  priority: P3
+  instant: false
+- name: Lenny's Newsletter
+  type: feed
+  url: https://www.lennysnewsletter.com/feed
+  lane: Developer marketing, DevRel & GTM
+  priority: P2
+  instant: false
+- name: 'DEV Community: #devrel tag'
+  type: feed
+  url: https://dev.to/feed/tag/devrel
+  lane: Developer marketing, DevRel & GTM
+  priority: P3
+  instant: false
+- name: Elena Verna
+  type: feed
+  url: https://www.elenaverna.com/feed
+  lane: Developer marketing, DevRel & GTM
+  priority: P3
+  instant: false
+- name: Lenny's Podcast
+  type: feed
+  url: https://www.youtube.com/feeds/videos.xml?channel_id=UC6t1O76G0jYXOAoYCm153dA
+  lane: Developer marketing, DevRel & GTM
+  priority: P3
+  instant: false
+- name: 'Google News: Developer marketing and DevRel'
+  type: feed
+  url: https://news.google.com/rss/search?q=%22developer+marketing%22+OR+DevRel+OR+%22developer+relations%22&hl=en-US&gl=US&ceid=US:en
+  lane: Developer marketing, DevRel & GTM
+  priority: P2
+  instant: false
+  max_per_run: 10
+  mixed: true
+- name: EveryDeveloper blog (AI citations, dev content)
+  type: feed
+  url: https://everydeveloper.com/feed/
+  lane: Developer marketing, DevRel & GTM
+  priority: P2
+  instant: false
+- name: Reo.Dev blog (developer GTM)
+  type: feed
+  url: https://www.reo.dev/blog/rss.xml
+  lane: Developer marketing, DevRel & GTM
+  priority: P2
+  instant: false
+- name: Developer Markepear (Jakub Czakon)
+  type: feed
+  url: https://www.markepear.dev/blog/rss.xml
+  lane: Developer marketing, DevRel & GTM
+  priority: P3
+  instant: false
+- name: Social Media Today
+  type: feed
+  url: https://www.socialmediatoday.com/feeds/news/
+  lane: Social, creator & community marketing
+  priority: P1
+  instant: false
+  mixed: true
+- name: 'Kaleigh Moore: B2B creators and AI search'
+  type: feed
+  url: https://www.kaleighmoore.com/blog?format=rss
+  lane: Social, creator & community marketing
+  priority: P2
+  instant: false
+- name: Tubefilter
+  type: feed
+  url: https://www.tubefilter.com/feed/
+  lane: Social, creator & community marketing
+  priority: P2
+  instant: false
+- name: Colin and Samir
+  type: feed
+  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCamLstJyCa-t5gfZegxsFMw
+  lane: Social, creator & community marketing
+  priority: P3
+  instant: false
+- name: Creator Insider (YouTube)
+  type: feed
+  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCGg-UqjRgzhYDPJMr-9HXCg
+  lane: Social, creator & community marketing
+  priority: P3
+  instant: false
+- name: Digiday
+  type: feed
+  url: https://digiday.com/feed/
+  lane: Social, creator & community marketing
+  priority: P3
+  instant: false
+  mixed: true
+- name: Influencer Marketing Hub
+  type: feed
+  url: https://influencermarketinghub.com/feed/
+  lane: Social, creator & community marketing
+  priority: P3
+  instant: false
+- name: YouTube Official Blog
+  type: feed
+  url: https://blog.youtube/rss/
+  lane: Social, creator & community marketing
+  priority: P3
+  instant: false
+- name: Reddit for Business blog
+  type: page
+  url: https://www.business.reddit.com/blog
+  lane: Social, creator & community marketing
+  priority: P1
+  instant: true
+- name: 'The Keyword: Reddit Ads hub'
+  type: page
+  url: https://www.thekeyword.co/platform/reddit
+  lane: Social, creator & community marketing
+  priority: P2
+  instant: false
+- name: 'Google News: B2B creators and LinkedIn'
+  type: feed
+  url: https://news.google.com/rss/search?q=%22B2B+influencer%22+OR+%22LinkedIn+creators%22+OR+%22creator+marketing%22&hl=en-US&gl=US&ceid=US:en
+  lane: Social, creator & community marketing
+  priority: P2
+  instant: false
+  max_per_run: 10
+  mixed: true
+- name: 'Google News: Reddit platform and Reddit Answers'
+  type: feed
+  url: https://news.google.com/rss/search?q=%22Reddit+Answers%22+OR+%22Reddit+ads%22+OR+%22Reddit+search%22&hl=en-US&gl=US&ceid=US:en
+  lane: Social, creator & community marketing
+  priority: P2
+  instant: false
+  max_per_run: 10
+  mixed: true
+- name: Meta Newsroom
+  type: feed
+  url: https://about.fb.com/feed/
+  lane: Social, creator & community marketing
+  priority: P2
+  instant: false
+- name: Marketing Brew
+  type: feed
+  url: https://www.marketingbrew.com/feed
+  lane: Social, creator & community marketing
+  priority: P2
+  instant: false
+  mixed: true
+- name: HubSpot Marketing blog
+  type: feed
+  url: https://blog.hubspot.com/marketing/rss.xml
+  lane: Social, creator & community marketing
+  priority: P3
+  instant: false
+  mixed: true
+- name: 'Google News: LinkedIn and YouTube algorithm changes'
+  type: feed
+  url: https://news.google.com/rss/search?q=%22LinkedIn+algorithm%22+OR+%22YouTube+algorithm%22+OR+%22LinkedIn%22+creators+update+when%3A3d&hl=en-US&gl=US&ceid=US:en
+  lane: Social, creator & community marketing
+  priority: P2
+  instant: false
+  max_per_run: 10
+  keywords: \b(algorithm|linkedin|youtube|creators?|update\w*|reach|feed)\b
+  mixed: true
+- name: 'Google News: new SEO and marketing tools'
+  type: feed
+  url: https://news.google.com/rss/search?q=launches+AI+SEO+OR+marketing+tool+OR+platform+when%3A3d&hl=en-US&gl=US&ceid=US:en
+  lane: New marketing tools & launches
+  priority: P3
+  instant: false
+  keywords: \b(launch\w*|introduc\w+|unveil\w*|debuts?|releases?)\b
+  max_per_run: 10
+  mixed: true
 - name: Claude.com sitemap (new pages)
   type: sitemap
   url: https://claude.com/sitemap.xml
   lane: Pre-launch leaks
-  service: AI labs / Claude / OpenAI
   priority: P1
   instant: true
 - name: TestingCatalog (Telegram)
   type: telegram
   url: https://t.me/s/testingcatalog
   lane: Pre-launch leaks
-  service: AI labs / Claude / OpenAI
   priority: P1
   instant: true
 - name: TestingCatalog (site)
   type: feed
   url: https://www.testingcatalog.com/rss/
   lane: Pre-launch leaks
-  service: AI labs / Claude / OpenAI
   priority: P1
   instant: true
 - name: 9to5Google APK Insight
   type: feed
   url: https://9to5google.com/guides/apk-insight/feed/
   lane: Pre-launch leaks
-  service: AEO/GEO & AI search
   priority: P2
   instant: true
 - name: Anthropic sitemap (new pages)
   type: sitemap
   url: https://www.anthropic.com/sitemap.xml
   lane: Pre-launch leaks
-  service: AI labs / Claude / OpenAI
   priority: P2
   instant: true
 - name: new-term-radar (open source)
   type: feed
   url: https://github.com/zhuyansen/new-term-radar/releases.atom
   lane: Pre-launch leaks
-  service: Trend-jacking (viral)
   priority: P2
   instant: false
 - name: Anthropic News (unofficial RSS)
   type: feed
   url: https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml
   lane: 'AI labs: official first-party'
-  service: AI labs / Claude / OpenAI
   priority: P1
   instant: true
+  also_streams:
+  - marketing
+  also_lane: Claude & AI for marketing
 - name: ChatGPT release notes
   type: page
   url: https://help.openai.com/en/articles/6825453-chatgpt-release-notes
   lane: 'AI labs: official first-party'
-  service: AI labs / Claude / OpenAI
   priority: P1
   instant: true
+  also_streams:
+  - marketing
+  also_lane: Claude & AI for marketing
 - name: Claude Blog (unofficial RSS)
   type: feed
   url: https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_claude.xml
   lane: 'AI labs: official first-party'
-  service: AI labs / Claude / OpenAI
   priority: P1
   instant: true
+  also_streams:
+  - marketing
+  also_lane: Claude & AI for marketing
 - name: Claude Code releases
   type: feed
   url: https://github.com/anthropics/claude-code/releases.atom
   lane: 'AI labs: official first-party'
-  service: Developer marketing
   priority: P1
   instant: true
+  also_streams:
+  - marketing
+  also_lane: Claude & AI for marketing
 - name: Claude Platform (API) release notes
   type: page
   url: https://platform.claude.com/docs/en/release-notes/overview
   lane: 'AI labs: official first-party'
-  service: Technical writing & docs
   priority: P1
   instant: true
 - name: Claude app release notes
   type: page
   url: https://support.claude.com/en/articles/12138966-release-notes
   lane: 'AI labs: official first-party'
-  service: AI labs / Claude / OpenAI
   priority: P1
   instant: true
+  also_streams:
+  - marketing
+  also_lane: Claude & AI for marketing
 - name: 'Google The Keyword: AI'
   type: feed
   url: https://blog.google/technology/ai/rss/
   lane: 'AI labs: official first-party'
-  service: AI labs / Claude / OpenAI
   priority: P1
   instant: true
 - name: Model Context Protocol blog
   type: feed
   url: https://blog.modelcontextprotocol.io/index.xml
   lane: 'AI labs: official first-party'
-  service: Developer marketing
   priority: P1
   instant: true
 - name: OpenAI News
   type: feed
   url: https://openai.com/news/rss.xml
   lane: 'AI labs: official first-party'
-  service: AI labs / Claude / OpenAI
   priority: P1
   instant: true
+  also_streams:
+  - marketing
+  also_lane: Claude & AI for marketing
 - name: Gemini API changelog
   type: page
   url: https://ai.google.dev/gemini-api/docs/changelog
   lane: 'AI labs: official first-party'
-  service: Technical writing & docs
   priority: P2
   instant: true
 - name: Anthropic Engineering (unofficial RSS)
   type: feed
   url: https://znck.github.io/feeds/anthropic-engineering.xml
   lane: 'AI labs: official first-party'
-  service: Technical writing & docs
   priority: P2
   instant: false
 - name: Anthropic Research (unofficial RSS)
   type: feed
   url: https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_research.xml
   lane: 'AI labs: official first-party'
-  service: AI labs / Claude / OpenAI
   priority: P2
   instant: false
 - name: Anthropic YouTube
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCrDwWp7EBBv4NwvScIpBDOA
   lane: 'AI labs: official first-party'
-  service: Video production
   priority: P2
   instant: false
 - name: Cloudflare blog
   type: feed
   url: https://blog.cloudflare.com/rss/
   lane: 'AI labs: official first-party'
-  service: AEO/GEO & AI search
   priority: P2
   instant: false
 - name: Cursor changelog
   type: feed
   url: https://cursor.com/changelog/rss.xml
   lane: 'AI labs: official first-party'
-  service: Developer marketing
   priority: P2
   instant: false
 - name: Google DeepMind blog
   type: feed
   url: https://deepmind.google/blog/rss.xml
   lane: 'AI labs: official first-party'
-  service: AI labs / Claude / OpenAI
   priority: P2
   instant: false
 - name: 'Google Developers Blog: AI (unofficial RSS)'
   type: feed
   url: https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_google_ai.xml
   lane: 'AI labs: official first-party'
-  service: Developer marketing
   priority: P2
   instant: false
 - name: Hugging Face blog
   type: feed
   url: https://huggingface.co/blog/feed.xml
   lane: 'AI labs: official first-party'
-  service: AI labs / Claude / OpenAI
   priority: P2
   instant: false
 - name: MCP specification releases
   type: feed
   url: https://github.com/modelcontextprotocol/modelcontextprotocol/releases.atom
   lane: 'AI labs: official first-party'
-  service: Developer marketing
   priority: P2
   instant: false
 - name: OpenAI API changelog
   type: page
   url: https://platform.openai.com/docs/changelog
   lane: 'AI labs: official first-party'
-  service: Technical writing & docs
   priority: P2
   instant: false
 - name: OpenAI Codex releases
   type: feed
   url: https://github.com/openai/codex/releases.atom
   lane: 'AI labs: official first-party'
-  service: Developer marketing
   priority: P2
   instant: false
 - name: OpenAI YouTube
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCXZCJLdBC09xxGZ6gcdrc6A
   lane: 'AI labs: official first-party'
-  service: Video production
   priority: P2
   instant: false
 - name: A2A protocol releases
   type: feed
   url: https://github.com/a2aproject/A2A/releases.atom
   lane: 'AI labs: official first-party'
-  service: Developer marketing
   priority: P3
   instant: false
 - name: Anthropic Python SDK releases
   type: feed
   url: https://github.com/anthropics/anthropic-sdk-python/releases.atom
   lane: 'AI labs: official first-party'
-  service: Technical writing & docs
   priority: P3
   instant: false
 - name: Claude status
   type: feed
   url: https://status.claude.com/history.rss
   lane: 'AI labs: official first-party'
-  service: Trend-jacking (viral)
   priority: P3
   instant: false
 - name: Gemini CLI releases
   type: feed
   url: https://github.com/google-gemini/gemini-cli/releases.atom
   lane: 'AI labs: official first-party'
-  service: Developer marketing
   priority: P3
   instant: false
 - name: Google DeepMind YouTube
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCP7jMXSY2xbc3KCAE0MHQ-A
   lane: 'AI labs: official first-party'
-  service: Video production
   priority: P3
   instant: false
 - name: Google for Developers YouTube
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UC_x5XG1OV2P6uZZ5FSM9Ttw
   lane: 'AI labs: official first-party'
-  service: Video production
   priority: P3
   instant: false
 - name: Mistral News (unofficial RSS)
   type: feed
   url: https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_mistral.xml
   lane: 'AI labs: official first-party'
-  service: AI labs / Claude / OpenAI
   priority: P3
   instant: false
 - name: OpenAI Developer Community forum
   type: feed
   url: https://community.openai.com/latest.rss
   lane: 'AI labs: official first-party'
-  service: Developer marketing
   priority: P3
   instant: false
   keywords: \b(agent|agents|agentic|mcp|rag|retrieval|claude|anthropic|openai|gpt|gemini|llm|model|launch|release|pricing|benchmark|context)\b
@@ -262,253 +808,76 @@ sources:
   type: feed
   url: https://vercel.com/atom
   lane: 'AI labs: official first-party'
-  service: Developer marketing
   priority: P3
   instant: false
 - name: Perplexity news (via Google News)
   type: feed
   url: https://news.google.com/rss/search?q=Perplexity+AI+launches+OR+Perplexity+new+feature&hl=en-US&gl=US&ceid=US:en
   lane: 'AI labs: official first-party'
-  service: AEO/GEO & AI search
   priority: P2
   instant: false
   max_per_run: 10
-- name: Google Search Central blog
-  type: feed
-  url: https://developers.google.com/search/blog/feed.xml
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P1
-  instant: true
-- name: Google Search Status Dashboard
-  type: feed
-  url: https://status.search.google.com/en/feed.atom
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P1
-  instant: true
-- name: 'Google The Keyword: Search'
-  type: feed
-  url: https://blog.google/products/search/rss/
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P1
-  instant: true
-- name: Growth Memo (Kevin Indig)
-  type: feed
-  url: https://www.growth-memo.com/feed
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P1
-  instant: false
-- name: Search Engine Roundtable
-  type: feed
-  url: https://www.seroundtable.com/index.xml
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P1
-  instant: false
-- name: Ahrefs
-  type: feed
-  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCWquNQV8Y0_defMKnGKrFOQ
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P2
-  instant: false
-- name: Ahrefs blog
-  type: feed
-  url: https://ahrefs.com/blog/feed/
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P2
-  instant: false
-- name: PPC Land
-  type: feed
-  url: https://ppc.land/rss/
-  lane: AI search, SEO, AEO/GEO
-  service: Reddit marketing
-  priority: P2
-  instant: false
-- name: Search Engine Journal
-  type: feed
-  url: https://www.searchenginejournal.com/feed/
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P2
-  instant: false
-- name: SparkToro blog (Rand Fishkin)
-  type: feed
-  url: https://sparktoro.com/blog/feed/
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P2
-  instant: false
-- name: iPullRank (Mike King)
-  type: feed
-  url: https://ipullrank.com/feed
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P2
-  instant: false
-- name: Bing Webmaster blog
-  type: feed
-  url: https://blogs.bing.com/webmaster/feed
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P3
-  instant: false
-- name: Google Search Central YouTube
-  type: feed
-  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCWf2ZlNsCGDS89VBF_awNvA
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P3
-  instant: false
-- name: Income Stream Surfers
-  type: feed
-  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCctL30i8tVgSS9A37Q532eg
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P3
-  instant: false
-- name: Julian Goldie SEO
-  type: feed
-  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCGpsgNbzdF7BECCVbB1COHw
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P3
-  instant: false
-- name: Marie Haynes
-  type: feed
-  url: https://www.mariehaynes.com/feed/
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P3
-  instant: false
-- name: Marketing School
-  type: feed
-  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCaUOsj3-pX-3GQF9Fl9C-Lg
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P3
-  instant: false
-- name: Nathan Gotch
-  type: feed
-  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCNEsahyXxNJvYNsMhru-UzQ
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P3
-  instant: false
-- name: Neil Patel
-  type: feed
-  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCl-Zrl0QhF66lu1aGXaTbfw
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P3
-  instant: false
-- name: Seer Interactive GEO insights
-  type: page
-  url: https://www.seerinteractive.com/insights/tag/geo
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P3
-  instant: false
-- name: Semrush
-  type: feed
-  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCj7v9UM1aGx6GR-nsY-9u8w
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P3
-  instant: false
-- name: Semrush blog
-  type: feed
-  url: https://www.semrush.com/blog/feed/
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P3
-  instant: false
-- name: Search Engine Land (via Google News)
-  type: feed
-  url: https://news.google.com/rss/search?q=site%3Asearchengineland.com&hl=en-US&gl=US&ceid=US:en
-  lane: AI search, SEO, AEO/GEO
-  service: AEO/GEO & AI search
-  priority: P1
-  instant: false
 - name: 'HN keyword feed: Claude / Anthropic'
   type: feed
   url: https://hnrss.org/newest?q=Claude+OR+Anthropic&points=25
   lane: Builder chatter & aggregators
-  service: AI labs / Claude / OpenAI
   priority: P1
   instant: true
 - name: 'HN keyword feed: MCP / agents / RAG'
   type: feed
   url: https://hnrss.org/newest?q=MCP+OR+agent+OR+RAG&points=50
   lane: Builder chatter & aggregators
-  service: Developer marketing
   priority: P1
   instant: false
 - name: HN stories over 100 points
   type: feed
   url: https://hnrss.org/newest?points=100
   lane: Builder chatter & aggregators
-  service: Trend-jacking (viral)
   priority: P1
   instant: false
 - name: Hacker News front page
   type: feed
   url: https://hnrss.org/frontpage
   lane: Builder chatter & aggregators
-  service: Developer marketing
   priority: P1
   instant: false
 - name: Techmeme
   type: feed
   url: https://www.techmeme.com/feed.xml
   lane: Builder chatter & aggregators
-  service: Trend-jacking (viral)
   priority: P1
-  instant: false
-- name: 'HN keyword feed: SEO / AI search'
-  type: feed
-  url: https://hnrss.org/newest?q=SEO+OR+%22AI+search%22+OR+Perplexity&points=30
-  lane: Builder chatter & aggregators
-  service: AEO/GEO & AI search
-  priority: P2
   instant: false
 - name: Launch HN (YC company launches)
   type: feed
   url: https://hnrss.org/launches
   lane: Builder chatter & aggregators
-  service: ICP signals (funding, launches)
   priority: P2
   instant: false
+  launches: true
 - name: Product Hunt
   type: feed
   url: https://www.producthunt.com/feed
   lane: Builder chatter & aggregators
-  service: ICP signals (funding, launches)
   priority: P2
   instant: false
+  launches: true
 - name: Show HN
   type: feed
   url: https://hnrss.org/show
   lane: Builder chatter & aggregators
-  service: ICP signals (funding, launches)
   priority: P2
   instant: false
+  launches: true
 - name: Lobsters
   type: feed
   url: https://lobste.rs/rss
   lane: Builder chatter & aggregators
-  service: Developer marketing
   priority: P3
   instant: false
 - name: Reddit AI discussions (via Google News)
   type: feed
   url: https://news.google.com/rss/search?q=site%3Areddit.com+Claude+OR+ChatGPT+OR+MCP+OR+%22AI+visibility%22&hl=en-US&gl=US&ceid=US:en
   lane: Builder chatter & aggregators
-  service: Reddit marketing
   priority: P3
   instant: false
   max_per_run: 10
@@ -516,540 +885,380 @@ sources:
   type: feed
   url: https://news.smol.ai/rss.xml
   lane: Daily curation (newsletters)
-  service: AI labs / Claude / OpenAI
   priority: P1
   instant: false
 - name: Simon Willison's Weblog
   type: feed
   url: https://simonwillison.net/atom/everything/
   lane: Daily curation (newsletters)
-  service: Developer marketing
   priority: P1
   instant: false
 - name: Latent Space
   type: feed
   url: https://www.latent.space/feed
   lane: Daily curation (newsletters)
-  service: Developer marketing
   priority: P2
   instant: false
 - name: TLDR AI
   type: feed
   url: https://tldr.tech/api/rss/ai
   lane: Daily curation (newsletters)
-  service: AI labs / Claude / OpenAI
   priority: P2
   instant: false
 - name: The AI Daily Brief (podcast/YouTube)
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCYdbiyFFbDr-vEgm_TqQhCA
   lane: Daily curation (newsletters)
-  service: AI labs / Claude / OpenAI
   priority: P2
   instant: false
 - name: The Pragmatic Engineer
   type: feed
   url: https://newsletter.pragmaticengineer.com/feed
   lane: Daily curation (newsletters)
-  service: Developer marketing
   priority: P2
   instant: false
 - name: Ahead of AI (Sebastian Raschka)
   type: feed
   url: https://magazine.sebastianraschka.com/feed
   lane: Daily curation (newsletters)
-  service: Technical writing & docs
   priority: P3
   instant: false
 - name: Ben's Bites
   type: feed
   url: https://www.bensbites.com/feed
   lane: Daily curation (newsletters)
-  service: Trend-jacking (viral)
   priority: P3
   instant: false
 - name: Changelog News
   type: feed
   url: https://changelog.com/news/feed
   lane: Daily curation (newsletters)
-  service: GitHub marketing
   priority: P3
   instant: false
 - name: Console.dev
   type: feed
   url: https://console.dev/rss.xml
   lane: Daily curation (newsletters)
-  service: Developer marketing
   priority: P3
   instant: false
+  launches: true
 - name: Interconnects (Nathan Lambert)
   type: feed
   url: https://www.interconnects.ai/feed
   lane: Daily curation (newsletters)
-  service: AI labs / Claude / OpenAI
   priority: P3
   instant: false
 - name: Last Week in AI
   type: feed
   url: https://lastweekin.ai/feed
   lane: Daily curation (newsletters)
-  service: AI labs / Claude / OpenAI
   priority: P3
   instant: false
 - name: One Useful Thing (Ethan Mollick)
   type: feed
   url: https://www.oneusefulthing.org/feed
   lane: Daily curation (newsletters)
-  service: Trend-jacking (viral)
   priority: P3
   instant: false
 - name: Platformer
   type: feed
   url: https://www.platformer.news/rss/
   lane: Daily curation (newsletters)
-  service: Trend-jacking (viral)
   priority: P3
   instant: false
 - name: Stratechery
   type: feed
   url: https://stratechery.com/feed/
   lane: Daily curation (newsletters)
-  service: AI labs / Claude / OpenAI
   priority: P3
   instant: false
 - name: TLDR DevOps
   type: feed
   url: https://tldr.tech/api/rss/devops
   lane: Daily curation (newsletters)
-  service: Developer marketing
   priority: P3
   instant: false
 - name: TLDR Founders
   type: feed
   url: https://tldr.tech/api/rss/founders
   lane: Daily curation (newsletters)
-  service: ICP signals (funding, launches)
   priority: P3
   instant: false
 - name: The Rundown AI
   type: feed
   url: https://www.therundown.ai/feed
   lane: Daily curation (newsletters)
-  service: Trend-jacking (viral)
   priority: P3
   instant: false
 - name: Fireship
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCsBjURrPoezykLs9EqgamOA
   lane: YouTube creators (AI news & tools)
-  service: Developer marketing
   priority: P1
   instant: false
 - name: Matthew Berman
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCawZsQWqfGSbCI5yjkdVkTA
   lane: YouTube creators (AI news & tools)
-  service: Trend-jacking (viral)
   priority: P1
   instant: false
 - name: AI Explained
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCNJ1Ymd5yFuUPtn21xtRbbw
   lane: YouTube creators (AI news & tools)
-  service: AI labs / Claude / OpenAI
   priority: P2
   instant: false
 - name: Cole Medin
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCMwVTLZIRRUyyVrkjDpn4pA
   lane: YouTube creators (AI news & tools)
-  service: Developer marketing
   priority: P2
   instant: false
 - name: IndyDevDan
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UC_x36zCEGilGpB1m-V4gmjg
   lane: YouTube creators (AI news & tools)
-  service: Developer marketing
   priority: P2
   instant: false
 - name: Matt Wolfe
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UChpleBmo18P08aKCIgti38g
   lane: YouTube creators (AI news & tools)
-  service: Trend-jacking (viral)
   priority: P2
   instant: false
 - name: Nate B Jones (AI News & Strategy Daily)
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UC0C-17n9iuUQPylguM1d-lQ
   lane: YouTube creators (AI news & tools)
-  service: Trend-jacking (viral)
   priority: P2
   instant: false
 - name: AI Engineer
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCLKPca3kwwd-B59HNr-_lvA
   lane: YouTube creators (AI news & tools)
-  service: Developer marketing
   priority: P3
   instant: false
 - name: AI Jason
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCrXSVX9a1mj8l0CMLwKgMVw
   lane: YouTube creators (AI news & tools)
-  service: Developer marketing
   priority: P3
   instant: false
 - name: All About AI
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCR9j1jqqB5Rse69wjUnbYwA
   lane: YouTube creators (AI news & tools)
-  service: Developer marketing
   priority: P3
   instant: false
 - name: Cognitive Revolution
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCjNRVMBVI30Sak_p6HRWhIA
   lane: YouTube creators (AI news & tools)
-  service: AI labs / Claude / OpenAI
   priority: P3
   instant: false
 - name: Developers Digest
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCuE6iwZKgGz8s6kznBRI9LQ
   lane: YouTube creators (AI news & tools)
-  service: Developer marketing
   priority: P3
   instant: false
 - name: Dwarkesh Patel
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCXl4i9dYBrFOabk0xGmbkRA
   lane: YouTube creators (AI news & tools)
-  service: AI labs / Claude / OpenAI
   priority: P3
   instant: false
 - name: Greg Isenberg
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCPjNBjflYl0-HQtUvOx0Ibw
   lane: YouTube creators (AI news & tools)
-  service: Trend-jacking (viral)
   priority: P3
   instant: false
 - name: Latent Space TV
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCvi5jNRoRVm436TVAXet1kQ
   lane: YouTube creators (AI news & tools)
-  service: Developer marketing
   priority: P3
   instant: false
 - name: Lex Fridman
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCSHZKyawb77ixDdsGog4iWA
   lane: YouTube creators (AI news & tools)
-  service: Trend-jacking (viral)
   priority: P3
   instant: false
 - name: Nate Herk (AI Automation)
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UC2ojq-nuP8ceeHqiroeKhBA
   lane: YouTube creators (AI news & tools)
-  service: Trend-jacking (viral)
   priority: P3
   instant: false
 - name: No Priors
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCSI7h9hydQ40K5MJHnCrQvw
   lane: YouTube creators (AI news & tools)
-  service: AI labs / Claude / OpenAI
   priority: P3
   instant: false
 - name: Prompt Engineering
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCDq7SjbgRKty5TgGafW8Clg
   lane: YouTube creators (AI news & tools)
-  service: Developer marketing
   priority: P3
   instant: false
 - name: Riley Brown
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCMcoud_ZW7cfxeIugBflSBw
   lane: YouTube creators (AI news & tools)
-  service: Trend-jacking (viral)
   priority: P3
   instant: false
 - name: Sam Witteveen
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UC55ODQSvARtgSyc8ThfiepQ
   lane: YouTube creators (AI news & tools)
-  service: Developer marketing
   priority: P3
   instant: false
 - name: Skill Leap AI
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCwSozl89jl2zUDzQ4jGJD3g
   lane: YouTube creators (AI news & tools)
-  service: Trend-jacking (viral)
   priority: P3
   instant: false
 - name: The AI Advantage
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCHhYXsLBEVVnbvsq57n1MTQ
   lane: YouTube creators (AI news & tools)
-  service: Trend-jacking (viral)
   priority: P3
   instant: false
 - name: TheAIGRID
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCbY9xX3_jW5c2fjlZVBI4cg
   lane: YouTube creators (AI news & tools)
-  service: Trend-jacking (viral)
   priority: P3
   instant: false
 - name: ThePrimeTime
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCUyeluBRhGPCW4rPe_UvBZQ
   lane: YouTube creators (AI news & tools)
-  service: Developer marketing
   priority: P3
   instant: false
 - name: Two Minute Papers
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCbfYPyITQ-7l4upoX8nvctg
   lane: YouTube creators (AI news & tools)
-  service: Trend-jacking (viral)
   priority: P3
   instant: false
 - name: Wes Roth
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCqcbQf6yw5KzRoDDcZ_wBSw
   lane: YouTube creators (AI news & tools)
-  service: Trend-jacking (viral)
   priority: P3
   instant: false
 - name: WorldofAI
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UC2WmuBuFq6gL08QYG-JjXKw
   lane: YouTube creators (AI news & tools)
-  service: Trend-jacking (viral)
   priority: P3
   instant: false
 - name: bycloud
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCgfe2ooZD3VJPB6aJAnuQng
   lane: YouTube creators (AI news & tools)
-  service: Technical writing & docs
   priority: P3
   instant: false
 - name: TechCrunch AI
   type: feed
   url: https://techcrunch.com/category/artificial-intelligence/feed/
-  lane: Developer marketing, PLG & GTM
-  service: ICP signals (funding, launches)
+  lane: Startups, funding & VC
   priority: P1
   instant: false
 - name: Crunchbase News
   type: feed
   url: https://news.crunchbase.com/feed/
-  lane: Developer marketing, PLG & GTM
-  service: ICP signals (funding, launches)
-  priority: P2
-  instant: false
-- name: Lenny's Newsletter
-  type: feed
-  url: https://www.lennysnewsletter.com/feed
-  lane: Developer marketing, PLG & GTM
-  service: Developer marketing
+  lane: Startups, funding & VC
   priority: P2
   instant: false
 - name: Runa Capital ROSS Index
   type: page
   url: https://runacap.com/ross-index/
-  lane: Developer marketing, PLG & GTM
-  service: GitHub marketing
+  lane: Startups, funding & VC
   priority: P2
-  instant: false
-- name: 'DEV Community: #devrel tag'
-  type: feed
-  url: https://dev.to/feed/tag/devrel
-  lane: Developer marketing, PLG & GTM
-  service: Developer marketing
-  priority: P3
-  instant: false
-- name: Elena Verna
-  type: feed
-  url: https://www.elenaverna.com/feed
-  lane: Developer marketing, PLG & GTM
-  service: Developer marketing
-  priority: P3
   instant: false
 - name: Inc42 (India startups)
   type: feed
   url: https://inc42.com/feed/
-  lane: Developer marketing, PLG & GTM
-  service: ICP signals (funding, launches)
-  priority: P3
-  instant: false
-- name: Lenny's Podcast
-  type: feed
-  url: https://www.youtube.com/feeds/videos.xml?channel_id=UC6t1O76G0jYXOAoYCm153dA
-  lane: Developer marketing, PLG & GTM
-  service: Video production
+  lane: Startups, funding & VC
   priority: P3
   instant: false
 - name: Y Combinator YouTube
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UCcefcZRL2oaA_uBNeo5UOWg
-  lane: Developer marketing, PLG & GTM
-  service: ICP signals (funding, launches)
+  lane: Startups, funding & VC
   priority: P3
   instant: false
 - name: a16z YouTube
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UC9cn0TuPq4dnbTY-CBsm8XA
-  lane: Developer marketing, PLG & GTM
-  service: ICP signals (funding, launches)
+  lane: Startups, funding & VC
   priority: P3
   instant: false
 - name: GitHub Changelog
   type: feed
   url: https://github.blog/changelog/feed/
   lane: GitHub & open source
-  service: GitHub marketing
   priority: P1
   instant: true
 - name: GitHub Blog
   type: feed
   url: https://github.blog/feed/
   lane: GitHub & open source
-  service: GitHub marketing
   priority: P1
   instant: false
 - name: GitHub Trending (daily, RSS)
   type: feed
   url: https://mshibanami.github.io/GitHubTrendingRSS/daily/all.xml
   lane: GitHub & open source
-  service: GitHub marketing
   priority: P1
   instant: false
 - name: GitHub Trending Python (RSS)
   type: feed
   url: https://mshibanami.github.io/GitHubTrendingRSS/daily/python.xml
   lane: GitHub & open source
-  service: GitHub marketing
   priority: P2
   instant: false
 - name: Hugging Face Daily Papers
   type: page
   url: https://huggingface.co/papers
   lane: GitHub & open source
-  service: Technical writing & docs
   priority: P2
   instant: false
 - name: GitHub Trending TypeScript (RSS)
   type: feed
   url: https://mshibanami.github.io/GitHubTrendingRSS/daily/typescript.xml
   lane: GitHub & open source
-  service: GitHub marketing
   priority: P3
   instant: false
 - name: GitHub YouTube
   type: feed
   url: https://www.youtube.com/feeds/videos.xml?channel_id=UC7c3Kb6jYCRj4JOHHZTxKsQ
   lane: GitHub & open source
-  service: Video production
   priority: P3
   instant: false
 - name: arXiv cs.AI new papers
   type: feed
   url: https://rss.arxiv.org/rss/cs.AI
   lane: GitHub & open source
-  service: Technical writing & docs
   priority: P3
   instant: false
   keywords: \b(agent|agents|agentic|mcp|rag|retrieval|claude|anthropic|openai|gpt|gemini|llm|model|launch|release|pricing|benchmark|context)\b
-- name: Social Media Today
-  type: feed
-  url: https://www.socialmediatoday.com/feeds/news/
-  lane: B2B influencer & creator economy
-  service: B2B influencer marketing
-  priority: P1
-  instant: true
-- name: 'Kaleigh Moore: B2B creators and AI search'
-  type: feed
-  url: https://www.kaleighmoore.com/blog?format=rss
-  lane: B2B influencer & creator economy
-  service: B2B influencer marketing
-  priority: P2
-  instant: false
-- name: Tubefilter
-  type: feed
-  url: https://www.tubefilter.com/feed/
-  lane: B2B influencer & creator economy
-  service: B2B influencer marketing
-  priority: P2
-  instant: false
-- name: Colin and Samir
-  type: feed
-  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCamLstJyCa-t5gfZegxsFMw
-  lane: B2B influencer & creator economy
-  service: B2B influencer marketing
-  priority: P3
-  instant: false
-- name: Creator Insider (YouTube)
-  type: feed
-  url: https://www.youtube.com/feeds/videos.xml?channel_id=UCGg-UqjRgzhYDPJMr-9HXCg
-  lane: B2B influencer & creator economy
-  service: Video production
-  priority: P3
-  instant: false
-- name: Digiday
-  type: feed
-  url: https://digiday.com/feed/
-  lane: B2B influencer & creator economy
-  service: B2B influencer marketing
-  priority: P3
-  instant: false
-- name: Influencer Marketing Hub
-  type: feed
-  url: https://influencermarketinghub.com/feed/
-  lane: B2B influencer & creator economy
-  service: B2B influencer marketing
-  priority: P3
-  instant: false
-- name: YouTube Official Blog
-  type: feed
-  url: https://blog.youtube/rss/
-  lane: B2B influencer & creator economy
-  service: Video production
-  priority: P3
-  instant: false
-- name: Reddit for Business blog
-  type: page
-  url: https://www.business.reddit.com/blog
-  lane: Reddit marketing
-  service: Reddit marketing
-  priority: P1
-  instant: true
-- name: 'The Keyword: Reddit Ads hub'
-  type: page
-  url: https://www.thekeyword.co/platform/reddit
-  lane: Reddit marketing
-  service: Reddit marketing
-  priority: P2
-  instant: false
 - name: AI Post
   type: telegram
   url: https://t.me/s/aipost
   lane: Instagram, Telegram & LinkedIn
-  service: Trend-jacking (viral)
   priority: P3
   instant: false
 - name: 'Google News search feed: Anthropic OR Claude'
   type: feed
   url: https://news.google.com/rss/search?q=Anthropic+OR+%22Claude+AI%22&hl=en-US&gl=US&ceid=US:en
   lane: Mainstream tech press
-  service: AI labs / Claude / OpenAI
   priority: P2
   instant: false
   max_per_run: 10
@@ -1057,49 +1266,42 @@ sources:
   type: feed
   url: https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
   lane: Mainstream tech press
-  service: Trend-jacking (viral)
   priority: P2
   instant: false
 - name: 404 Media
   type: feed
   url: https://www.404media.co/rss/
   lane: Mainstream tech press
-  service: Trend-jacking (viral)
   priority: P3
   instant: false
 - name: 'Ars Technica: AI'
   type: feed
   url: https://arstechnica.com/ai/feed/
   lane: Mainstream tech press
-  service: AI labs / Claude / OpenAI
   priority: P3
   instant: false
 - name: MIT Technology Review
   type: feed
   url: https://www.technologyreview.com/feed/
   lane: Mainstream tech press
-  service: AI labs / Claude / OpenAI
   priority: P3
   instant: false
 - name: 'Wired: AI'
   type: feed
   url: https://www.wired.com/feed/tag/ai/latest/rss
   lane: Mainstream tech press
-  service: Trend-jacking (viral)
   priority: P3
   instant: false
 - name: VentureBeat AI (via Google News)
   type: feed
   url: https://news.google.com/rss/search?q=site%3Aventurebeat.com+AI&hl=en-US&gl=US&ceid=US:en
   lane: Mainstream tech press
-  service: AI labs / Claude / OpenAI
   priority: P3
   instant: false
 - name: 'Google News: AI coding agents'
   type: feed
   url: https://news.google.com/rss/search?q=%22coding+agent%22+OR+%22Claude+Code%22+OR+%22OpenAI+Codex%22+OR+%22Cursor+AI%22&hl=en-US&gl=US&ceid=US:en
   lane: Keyword alerts
-  service: Developer marketing
   priority: P2
   instant: false
   max_per_run: 10
@@ -1107,31 +1309,6 @@ sources:
   type: feed
   url: https://news.google.com/rss/search?q=%22AI+hackathon%22+OR+%22AI+conference%22&hl=en-US&gl=US&ceid=US:en
   lane: Keyword alerts
-  service: Events
-  priority: P2
-  instant: false
-  max_per_run: 10
-- name: 'Google News: AI visibility and GEO'
-  type: feed
-  url: https://news.google.com/rss/search?q=%22generative+engine+optimization%22+OR+%22AI+visibility%22+OR+%22answer+engine+optimization%22&hl=en-US&gl=US&ceid=US:en
-  lane: Keyword alerts
-  service: AEO/GEO & AI search
-  priority: P2
-  instant: false
-  max_per_run: 10
-- name: 'Google News: B2B creators and LinkedIn'
-  type: feed
-  url: https://news.google.com/rss/search?q=%22B2B+influencer%22+OR+%22LinkedIn+creators%22+OR+%22creator+marketing%22&hl=en-US&gl=US&ceid=US:en
-  lane: Keyword alerts
-  service: B2B influencer marketing
-  priority: P2
-  instant: false
-  max_per_run: 10
-- name: 'Google News: ChatGPT and Perplexity search/ads'
-  type: feed
-  url: https://news.google.com/rss/search?q=%22ChatGPT+ads%22+OR+%22ChatGPT+search%22+OR+%22Perplexity+ads%22&hl=en-US&gl=US&ceid=US:en
-  lane: Keyword alerts
-  service: AEO/GEO & AI search
   priority: P2
   instant: false
   max_per_run: 10
@@ -1139,23 +1316,13 @@ sources:
   type: feed
   url: https://news.google.com/rss/search?q=Anthropic+OR+%22Claude+Code%22+OR+%22Claude+AI%22&hl=en-US&gl=US&ceid=US:en
   lane: Keyword alerts
-  service: AI labs / Claude / OpenAI
   priority: P2
   instant: false
   max_per_run: 10
 - name: 'Google News: Dev tool and AI agent funding'
   type: feed
   url: https://news.google.com/rss/search?q=raises+%22Series+A%22+%22developer%22+OR+%22AI+agent%22+startup&hl=en-US&gl=US&ceid=US:en
-  lane: Keyword alerts
-  service: ICP signals (funding, launches)
-  priority: P2
-  instant: false
-  max_per_run: 10
-- name: 'Google News: Developer marketing and DevRel'
-  type: feed
-  url: https://news.google.com/rss/search?q=%22developer+marketing%22+OR+DevRel+OR+%22developer+relations%22&hl=en-US&gl=US&ceid=US:en
-  lane: Keyword alerts
-  service: Developer marketing
+  lane: Startups, funding & VC
   priority: P2
   instant: false
   max_per_run: 10
@@ -1163,7 +1330,6 @@ sources:
   type: feed
   url: https://news.google.com/rss/search?q=%22Gemini%22+model+launch+OR+%22Google+AI+Studio%22&hl=en-US&gl=US&ceid=US:en
   lane: Keyword alerts
-  service: AI labs / Claude / OpenAI
   priority: P2
   instant: false
   max_per_run: 10
@@ -1171,15 +1337,6 @@ sources:
   type: feed
   url: https://news.google.com/rss/search?q=%22GitHub+Copilot%22+OR+%22GitHub+Universe%22+OR+Octoverse&hl=en-US&gl=US&ceid=US:en
   lane: Keyword alerts
-  service: GitHub marketing
-  priority: P2
-  instant: false
-  max_per_run: 10
-- name: 'Google News: Google AI search changes'
-  type: feed
-  url: https://news.google.com/rss/search?q=%22AI+Overviews%22+OR+%22Google+AI+Mode%22&hl=en-US&gl=US&ceid=US:en
-  lane: Keyword alerts
-  service: AEO/GEO & AI search
   priority: P2
   instant: false
   max_per_run: 10
@@ -1187,7 +1344,6 @@ sources:
   type: feed
   url: https://news.google.com/rss/search?q=%22Model+Context+Protocol%22+OR+%22MCP+server%22+OR+%22A2A+protocol%22&hl=en-US&gl=US&ceid=US:en
   lane: Keyword alerts
-  service: Developer marketing
   priority: P2
   instant: false
   max_per_run: 10
@@ -1195,7 +1351,6 @@ sources:
   type: feed
   url: https://news.google.com/rss/search?q=OpenAI+launches+OR+ChatGPT+%22new+feature%22&hl=en-US&gl=US&ceid=US:en
   lane: Keyword alerts
-  service: AI labs / Claude / OpenAI
   priority: P2
   instant: false
   max_per_run: 10
@@ -1203,52 +1358,26 @@ sources:
   type: feed
   url: https://news.google.com/rss/search?q=%22context+engineering%22+OR+%22beyond+RAG%22+OR+%22RAG+alternative%22&hl=en-US&gl=US&ceid=US:en
   lane: Keyword alerts
-  service: Developer marketing
   priority: P2
   instant: false
   max_per_run: 10
-- name: 'Google News: Reddit platform and Reddit Answers'
-  type: feed
-  url: https://news.google.com/rss/search?q=%22Reddit+Answers%22+OR+%22Reddit+ads%22+OR+%22Reddit+search%22&hl=en-US&gl=US&ceid=US:en
-  lane: Keyword alerts
-  service: Reddit marketing
-  priority: P2
-  instant: false
-  max_per_run: 10
-- name: 'Google News: llms.txt and AI crawlers'
-  type: feed
-  url: https://news.google.com/rss/search?q=%22llms.txt%22+OR+%22AI+crawler%22+OR+%22pay+per+crawl%22&hl=en-US&gl=US&ceid=US:en
-  lane: Keyword alerts
-  service: AEO/GEO & AI search
-  priority: P2
-  instant: false
-  max_per_run: 10
-- name: 'HN: GEO and AI search'
-  type: feed
-  url: https://hnrss.org/newest?q=%22AI+search%22+OR+%22llms.txt%22+OR+GEO&points=20
-  lane: Keyword alerts
-  service: AEO/GEO & AI search
-  priority: P2
-  instant: false
 - name: 'HN: GitHub launches with traction'
   type: feed
   url: https://hnrss.org/show?points=50
   lane: Keyword alerts
-  service: GitHub marketing
   priority: P2
   instant: false
+  launches: true
 - name: Anthropic events
   type: page
   url: https://www.anthropic.com/events
   lane: Events & calendars
-  service: AI labs / Claude / OpenAI
   priority: P2
   instant: false
 - name: Cursor community forum
   type: feed
   url: https://forum.cursor.com/latest.rss
   lane: Communities (Slack, Discord, forums)
-  service: Developer marketing
   priority: P3
   instant: false
   keywords: \b(agent|agents|agentic|mcp|rag|retrieval|claude|anthropic|openai|gpt|gemini|llm|model|launch|release|pricing|benchmark|context)\b
@@ -1256,7 +1385,6 @@ sources:
   type: feed
   url: https://discuss.huggingface.co/latest.rss
   lane: Communities (Slack, Discord, forums)
-  service: Developer marketing
   priority: P3
   instant: false
   keywords: \b(agent|agents|agentic|mcp|rag|retrieval|claude|anthropic|openai|gpt|gemini|llm|model|launch|release|pricing|benchmark|context)\b

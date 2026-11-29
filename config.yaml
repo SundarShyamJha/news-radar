@@ -1,0 +1,88 @@
+# News Radar settings. Change these to fit your team; no code changes needed.
+
+team:
+  name: Infrasity
+  # One line about your team. The AI summary uses it to pick what matters to you.
+  about: >-
+    a developer marketing agency for DevTools and B2B SaaS (developer marketing, AEO/GEO and AI visibility,
+    SEO, GitHub marketing, Reddit marketing, B2B influencer marketing, technical writing, video)
+
+# Time zone used in message timestamps (hours offset from UTC and a label)
+timezone:
+  offset_hours: 5.5
+  label: IST
+
+digest_every_hours: 3          # how often each stream's digest is posted
+max_item_age_hours: 72         # older items are ignored
+max_instant_per_run: 25        # cap on instant alerts per 15-minute check (extra items go to the digest)
+max_per_lane_in_digest: 12     # longer lanes show a '+N more' link to the full RSS feed
+
+# Each stream gets its own instant alerts, digest and AI summary.
+# webhook_env: name of the GitHub secret holding the Slack/Discord webhook for this stream.
+# If that secret is empty, the stream posts to SLACK_WEBHOOK_URL (so one channel works out of the box).
+streams:
+  marketing:
+    title: Marketing Radar
+    emoji: ":chart_with_upwards_trend:"
+    webhook_env: SLACK_WEBHOOK_URL_MARKETING
+    summary_focus: >-
+      SEO, AI visibility (GEO/AEO), Google and Bing search changes, Search Console, ads platforms, developer marketing,
+      creator and community marketing, and new ways to use Claude or other AI tools to automate marketing
+    # P1 items in this stream whose title matches this pattern are posted straight away
+    alert_regex: >-
+      \b(core update|spam update|algorithm|search console|ai mode|ai overviews?|google ads|performance max|chatgpt ads|
+      llms\.txt|rolls? out|rolling out|launch(es|ed)?|introduc(es|ing)|now available|new feature|announc(es|ed|ing)|
+      deprecat\w+|sunset\w*|confirms?|update[sd]?|pre-?announce[sd]?)\b
+    lanes:
+      - Google & search engine updates
+      - AI visibility & GEO/AEO
+      - SEO news & breakthroughs
+      - Ads & paid media
+      - Claude & AI for marketing
+      - Developer marketing, DevRel & GTM
+      - Social, creator & community marketing
+      - New marketing tools & launches
+  tech:
+    title: AI & Tech Radar
+    emoji: ":satellite_antenna:"
+    webhook_env: SLACK_WEBHOOK_URL_TECH
+    default: true              # any lane not listed under another stream lands here
+    summary_focus: >-
+      AI lab launches (Claude, OpenAI, Gemini), MCP and agent tooling, RAG alternatives, GitHub and open source,
+      developer tools, funding and stories trending across many sources
+    alert_regex: >-
+      \b(claude|anthropic|openai|chatgpt|gpt-?\d|gemini|mcp|model context protocol|agent(s|ic)?|rag|copilot|codex|
+      cursor|launch(es|ed)?|introduc(es|ing)|announc(es|ed|ing)|releas(es|ed)|leak(s|ed)?|spotted|acquir(es|ed)|raises?)\b
+
+# Items from any source whose title matches one of these patterns are moved into the stream named in
+# routes_into, in the lane named on the left. Sources marked "mixed: true" in sources.yaml are also sorted
+# into these lanes by title. Launch feeds (marked "launches: true") go to launch_lane when they match.
+routes_into: marketing
+launch_lane: New marketing tools & launches
+# Items from any source whose title matches one of these patterns are moved into the marketing stream,
+# in the lane named on the left. First match wins. This catches marketing news that appears in general
+# tech feeds (Hacker News, Techmeme, TechCrunch, Product Hunt and so on).
+marketing_routes:
+  Google & search engine updates: >-
+    \b(core update|spam update|search console|google search|googlebot|search central|search ranking|bing webmaster|
+    indexnow|google discover|search liaison|search status)\b
+  AI visibility & GEO/AEO: >-
+    \b(ai overviews?|ai mode|generative engine optimi[sz]ation|answer engine optimi[sz]ation|(?-i:GEO|AEO)|
+    ai visibility|llms\.txt|ai citations?|chatgpt search|chatgpt shopping|perplexity (ads|shopping|search)|
+    llm seo|ai search (visibility|ranking|traffic|optimi[sz]ation))\b
+  Ads & paid media: >-
+    \b(google ads|performance max|pmax|meta ads|facebook ads|instagram ads|linkedin ads|reddit ads|tiktok ads|
+    youtube ads|chatgpt ads|microsoft advertising|ad ?tech|programmatic|ppc|ad formats?|advertisers?)\b
+  Claude & AI for marketing: >-
+    \b(claude|anthropic|chatgpt|gemini|ai agents?|agentic|n8n|zapier)\b.{0,60}\b(marketing|marketers?|seo|
+    content marketing|campaigns?|growth|outreach|crm|social media|newsletters?)\b|\b(marketing|marketers?|seo|
+    growth|outreach)\b.{0,60}\b(claude|ai agents?|agentic|automation|automate[sd]?)\b
+  SEO news & breakthroughs: >-
+    \b(seo|backlinks?|serps?|keyword research|schema markup|structured data|organic traffic|search traffic|
+    rank tracking|topical authority)\b
+  Developer marketing, DevRel & GTM: >-
+    \b(developer marketing|devrel|developer relations|developer advocates?|developer experience|product[- ]led|
+    plg|go[- ]to[- ]market|gtm|developer community|github stars)\b
+  Social, creator & community marketing: >-
+    \b(creator economy|influencer marketing|influencers|linkedin (algorithm|creators?|newsletters?|video)|
+    youtube (algorithm|shorts)|reddit (answers|marketing|community)|social media marketing|ugc)\b
