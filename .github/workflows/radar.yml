@@ -1,0 +1,50 @@
+name: News Radar
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # every 15 minutes (GitHub may delay runs a few minutes at busy times)
+  workflow_dispatch:
+    inputs:
+      force_digest:
+        description: "Send the digest right now"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news-radar
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Check sources and post to Slack
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DIGEST_EVERY_HOURS: ${{ vars.DIGEST_EVERY_HOURS || '3' }}
+          FORCE_DIGEST: ${{ inputs.force_digest }}
+        run: python radar.py
+
+      - name: Save what has been posted (so nothing repeats)
+        run: |
+          git config user.name "news-radar-bot"
+          git config user.email "news-radar-bot@users.noreply.github.com"
+          git add state/state.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Update radar state [skip ci]"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
