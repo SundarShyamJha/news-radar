@@ -2,7 +2,7 @@ name: News Radar
 
 on:
   schedule:
-    - cron: "*/15 * * * *"        # every 15 minutes (GitHub may start it a few minutes late at busy times)
+    - cron: "4,19,34,49 * * * *"     # every 15 minutes, off the busy :00/:15/:30/:45 slots GitHub delays most
   workflow_dispatch:
     inputs:
       force_digest:
